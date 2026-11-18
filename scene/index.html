@@ -61,6 +61,10 @@
   .daybtn.done span{color:var(--ok); font-weight:700;}
   .daybtn.rec{border-color:var(--accent); border-width:2.5px; box-shadow:0 4px 12px rgba(46,139,87,.25);}
   .daybtn.rec span{color:var(--accent2); font-weight:800;}
+  .daybtn.today{border-color:var(--gold); border-width:2.5px; box-shadow:0 4px 12px rgba(232,181,59,.35);}
+  .daybtn.today span{color:#8a6410; font-weight:800;}
+  .monthhead{grid-column:1/-1; font-size:13px; font-weight:800; color:var(--accent2); margin:10px 2px 2px; padding-bottom:4px; border-bottom:2px solid var(--line); display:flex; align-items:center; gap:6px;}
+  .monthhead::before{content:""; width:7px; height:7px; border-radius:2px; background:var(--gold);}
   .explain{margin-top:14px; background:#f6faf8; border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:10px; padding:12px 14px; font-size:14px; line-height:1.7; display:none;}
   .explain.show{display:block; animation:fade .25s;}
   .explain b{color:var(--accent2);}
@@ -121,7 +125,8 @@
 const $=id=>document.getElementById(id);
 const PROFILES=["莉映","父上","母上"];
 const NEWPD=2;                      // 1日の新規場面数（復習も同数）
-const START=new Date(2026,9,14);    // 第1日=2026-10-14（日付ラベル表示用。日の選択は自由）
+const START=new Date(2026,10,20);   // 第1日=2026-11-20(金)（日付ラベル表示用。日の選択は自由）
+const END=new Date(2027,1,28);      // 最終日=2027-02-28
 const WD=["日","月","火","水","木","金","土"];
 function dLabel(d){ const t=new Date(START.getTime()+(d-1)*86400000); return (t.getMonth()+1)+"/"+t.getDate()+"("+WD[t.getDay()]+")"; }
 function todayNum(){ const n=new Date(); const t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()); return Math.round((t0-START)/86400000)+1; }
@@ -163,7 +168,31 @@ const SCENES=[
  {s:"工藤",t:"球威が落ちてきた投手",sc:"球数がかさみ投手の球威が落ちてきた。まだ代えられない。",q:"球威が落ちた投手をどうリードする？",m:"球威で押せない前提に切り替える。コース厳しめ・緩急・打たせて取る方向へ。三振狙いで球数を増やさず、早いカウントで打たせる組み立て。",src:"工藤（投手の状態管理）"},
  {s:"実戦",t:"無死一・二塁でバント構え",sc:"無死一・二塁、打者はバントの構え。",q:"バント阻止と通常攻撃の両にらみでどう要求？",m:"バント処理しやすい高めの速球系を基本に、三塁封殺も狙える配球。ただしバント偽装からの強攻もあるので甘くしない。守備位置とサインの連携前提。",src:"実戦（作戦への対応）"},
  {s:"IQドリル",t:"満塁を作った直後の初球",sc:"前打者を歩かせ満塁。次打者への初球。",q:"満塁直後の初球、何に気をつける？",m:"押し出しを意識して置きにいくのが最悪。満塁でもストライク先行は変わらない。ただし甘い真ん中は満塁弾。低めのゾーンに強い球で先手。",src:"IQドリル（状況と初球）"},
- {s:"極意",t:"内で詰まらせた後",sc:"内角を続けて詰まらせたが、ファウルで粘られている。",q:"内角で詰まらせた後、どうする？",m:"内角の意識が強いうちに外角へ。内で詰まらせ→外で泳がせる左右の揺さぶり。内を見せた後の外角は実際より遠く感じる。",src:"極意（コースの揺さぶり）"}
+ {s:"極意",t:"内で詰まらせた後",sc:"内角を続けて詰まらせたが、ファウルで粘られている。",q:"内角で詰まらせた後、どうする？",m:"内角の意識が強いうちに外角へ。内で詰まらせ→外で泳がせる左右の揺さぶり。内を見せた後の外角は実際より遠く感じる。",src:"極意（コースの揺さぶり）"},
+ {s:"野村",t:"先頭打者を出すな",sc:"イニングの先頭打者。下位打線。",q:"先頭打者への入りで何を優先する？",m:"先頭を出すと得点確率が跳ね上がる。下位でも油断せずストライク先行で確実に。四球が最悪。まず塁に出さないことを最優先。",src:"野村ノート（先頭打者の重み）"},
+ {s:"工藤",t:"質のいい真っ直ぐ",sc:"球速は普通だが、打者が差し込まれるストレートを投げる投手。",q:"この質のいい真っ直ぐをどう活かす？",m:"球速でなく回転・キレで差し込める球は変化球の見せ球にもなる。高めの質の良い真っ直ぐで目線を上げ、低めの変化で仕留める。",src:"工藤（ストレートの質）"},
+ {s:"落合",t:"前でさばく打者",sc:"打者がポイントを前に置いて引っ張ってくる。",q:"前で打つ打者への配球は？",m:"前さばきの打者は内・真ん中の速球を引っ張る。外角で泳がせる、または懐を厳しく詰まらせてポイントを作らせない。",src:"落合『バッティングの理屈』（打つポイント）"},
+ {s:"実戦",t:"エンドランの気配",sc:"一塁走者、カウント1-1、相手ベンチが動きそう。",q:"エンドラン警戒で何を要求する？",m:"エンドランは当てやすい球を待つ。ボールゾーンの変化球や外す球で空振り/見極めさせ、走者を孤立させる。ウエストも一案。",src:"実戦（作戦阻止）"},
+ {s:"IQドリル",t:"インフィールドフライ",sc:"無死か一死で一・二塁か満塁。内野への高いフライ。",q:"捕手として何を確認する？",m:"インフィールドフライ宣告の有無を確認（打者アウト・走者は進塁義務なし）。宣告でも落球に走者が動く可能性に注意。ルールを知って落ち着いて指示。",src:"IQドリル（ルール）"},
+ {s:"極意",t:"緩急の落差",sc:"速球派だが変化球は平凡。",q:"平凡な変化球でも効かせるには？",m:"変化の鋭さより速球との落差で勝負。速球をしっかり見せ、緩い球でタイミングを外す。球種より緩急。",src:"極意（緩急）"},
+ {s:"リード術",t:"中軸の入り",sc:"3・4・5番の中軸イニング。",q:"中軸をどう抑えにいく？",m:"長打を最も警戒。真ん中の失投が一番危険。際どいコースの出し入れで甘い球を減らし、走者をためずに1人ずつ切る。",src:"リード術"},
+ {s:"科学",t:"フレーミング",sc:"低めの際どい球が多い投手。",q:"捕手の捕り方で何が変わる？",m:"低めを下から迎えずミットを止めて見せる（フレーミング）。流れると判定が辛くなる。同じ球をストライクに見せる技術が投手を助ける。",src:"キャッチャーの科学（キャッチング）"},
+ {s:"野村",t:"ウエストボール",sc:"盗塁・スクイズが濃厚な場面。",q:"ウエスト（大きく外す球）をいつ使う？",m:"走る/動く気配が濃いカウントで外して対応。多用は不利カウントを招くので確信度が高いときに。空振り・刺す布石。",src:"野村ノート（作戦の裏を取る）"},
+ {s:"工藤",t:"四球の直後",sc:"四球でランナーを出した直後の打者。",q:"四球の後、何に気をつける？",m:"四球の後の置きにいった甘い球が連打の元。気持ちを切り替え、次打者もストライク先行だが甘くしない。流れを渡さない。",src:"工藤（四球後のケア）"},
+ {s:"落合",t:"泳がせて打たせる",sc:"強打者、長打を避けたい。",q:"長打を消す配球の考え方は？",m:"力の入る真ん中を避け、泳がせて凡打を狙う。遠い外角や緩急で芯を外す。三振より芯を外して打たせる。",src:"落合『バッティングの理屈』（芯を外す）"},
+ {s:"実戦",t:"一死三塁・中間守備",sc:"一死三塁、内野は中間守備。",q:"中間守備のときの配球方針は？",m:"ゴロでも本塁は難しい守備位置。なら三振か内野ゴロ併殺狙いで低め中心、犠飛になる高めの甘い球を避ける。守備位置と連動。",src:"実戦（守備位置と配球）"},
+ {s:"IQドリル",t:"打撃妨害",sc:"盗塁阻止で前に出たく、ミットが打者のバットに近い。",q:"打撃妨害を避けるには？",m:"近づきすぎず適切な捕球位置を保つ。妨害を取られると打者は一塁へ。前に出たいときほど注意。ルールを知って損をしない。",src:"IQドリル（ルール）"},
+ {s:"極意",t:"同じ球を続ける勇気",sc:"ある球で2球連続空振り。打者は合っていない。",q:"同じ球をもう一度？変える？",m:"配球は逆を突くが基本。だが明確に合っていない球は続けて仕留める勇気も。打者の反応次第で、原則に縛られすぎない。",src:"極意（原則と例外）"},
+ {s:"リード術",t:"下位打線の罠",sc:"7・8・9番。つい気が緩む。",q:"下位打線で気をつけることは？",m:"下位でも先頭を出せば上位に回る。油断の甘い球が失点の起点。下位こそストライク先行で淡々と、四球を出さない。",src:"リード術（下位の重要性）"},
+ {s:"科学",t:"ブロッキング優先の場面",sc:"走者三塁、2ストライク、ワンバウンドしうる変化球。",q:"要求と構えで何を準備する？",m:"暴投＝即失点なので止める準備（ブロッキング姿勢）を最優先。使うなら体で止める覚悟とコース限定。捕れない球は要求しない判断も。",src:"キャッチャーの科学（ブロッキング）"},
+ {s:"野村",t:"二択を一択にさせない",sc:"追い込んだ強打者。",q:"打者の的を絞らせないには？",m:"球種・コースの選択肢を複数見せて二択以上を意識させ、最後に逆を突く。打者が1つに絞れないほど有利。見せ球の積み重ね。",src:"野村ノート（的を絞らせない）"},
+ {s:"工藤",t:"イニングの入り",sc:"新しいイニングの先頭。投手がまだエンジンのかからない立ち上がり。",q:"イニング頭の1球目で何を？",m:"立ち上がりは制球が乱れやすい。無理に隅を狙わず、確実にストライクが取れる球で入りリズムを作る。先頭を出さない。",src:"工藤（イニングの入り）"},
+ {s:"落合",t:"差し込む速球",sc:"打者が遅れ気味で振り出しが遅い。",q:"差し込めると見たら？",m:"内角高めの速球で詰まらせる。遅れている打者には力で押せる。ただし一辺倒は危険なので外も見せる。",src:"落合『バッティングの理屈』（差し込み）"},
+ {s:"実戦",t:"ビハインド終盤",sc:"1点ビハインド、終盤、相手の下位打線。",q:"追う展開での配球方針は？",m:"無駄な四球で走者を増やさない。ゲームを長引かせず低めで打たせ、早く攻撃に回す。リスクを取りすぎない。",src:"実戦（点差と配球）"},
+ {s:"IQドリル",t:"タッチアップ（犠飛）",sc:"一死三塁、外野へフライ。",q:"捕手として本塁で何を準備する？",m:"タッチアップの本塁突入に備え、カットの返球とタッチの体勢を準備。際どい球でフライを打たせない配球も予防になる。",src:"IQドリル（守備連動）"},
+ {s:"極意",t:"高低の揺さぶり",sc:"内外は散らしているが決め手に欠ける。",q:"もう一軸、何を足す？",m:"内外だけでなく高低を足す。高めで目線を上げ低めで仕留める。内外×高低の2次元で的を散らす。",src:"極意（高低）"},
+ {s:"リード術",t:"勝ち越し直後の守り",sc:"味方が1点勝ち越した直後の守りの先頭。",q:"勝ち越し直後、何を最優先する？",m:"勝ち越し直後は流れを相手に渡さないのが肝心。先頭四球が最悪。ストライク先行で三者凡退を狙い、流れを固定する。",src:"リード術（流れ）"},
+ {s:"科学",t:"サインの徹底",sc:"走者二塁、サインを見られる恐れ。",q:"サイン伝達で気をつけることは？",m:"二塁走者に球種を盗まれないよう、サインを複雑化/ブロックサインに。配球以前に情報を守るのも捕手の仕事。",src:"キャッチャーの科学（サイン）"}
 ];
 
 /* ==== 日程（新規2＋前日の復習2／日付シードで3人共通） ==== */
@@ -183,7 +212,7 @@ function saveLog(o){ try{ localStorage.setItem("scene_log_"+profile,JSON.stringi
 function cur(){ return loadJ("scene_cur_"+profile,null); }
 function saveCur(o){ try{ localStorage.setItem("scene_cur_"+profile,JSON.stringify(o)); }catch(e){} }
 function delCur(){ try{ localStorage.removeItem("scene_cur_"+profile); }catch(e){} }
-const NDAYS=Math.ceil(SCENES.length/NEWPD); // 全18日（各場面＝新規1回＋翌日の復習1回）
+const NDAYS=Math.round((END-START)/86400000)+1; // 2026-10-14〜2027-02-28（約138日・場面は巡回）
 function doneCount(){ const L=log(); let n=0; for(let d=1;d<=NDAYS;d++) if(L[d]) n++; return n; }
 function nextUndone(){ const L=log(); for(let d=1;d<=NDAYS;d++) if(!L[d]) return d; return 0; }
 
@@ -248,17 +277,28 @@ function renderStart(){
   const t=$("todayCard"), grid=$("dayGrid");
   if(!profile){ t.innerHTML="👤 だれがやるか選んでね（記録は別々）"; grid.innerHTML=""; return; }
   const L=log(), nx=nextUndone(), c=cur(), tn=todayNum();
-  const todayHint=(tn>=1&&tn<=NDAYS)?("　<b>今日＝第"+tn+"日（"+dLabel(tn)+"）</b>"):"";
+  const todayHint=(tn>=1&&tn<=NDAYS)?("　<b>今日＝第"+tn+"日（"+dLabel(tn)+"）</b>"):(tn<1?("　<b>⚾ "+dLabel(1)+" スタート！</b>"):"");
   t.innerHTML="毎日ひとつ、日を選んでやろう。<b>やってない日は戻って</b>、やる気があれば<b>先に進んで</b>もOK。<br>達成 <b>"+doneCount()+" / "+NDAYS+"日</b>"+todayHint;
   grid.innerHTML="";
+  let curMonth=-1;
   for(let d=1;d<=NDAYS;d++){
-    const done=!!L[d], rec=(d===nx), resuming=(c&&c.day===d&&c.pos>0&&!done);
+    const dt=new Date(START.getTime()+(d-1)*86400000);
+    if(dt.getMonth()!==curMonth){
+      curMonth=dt.getMonth();
+      const h=document.createElement("div");
+      h.className="monthhead"; h.textContent=(curMonth+1)+"月";
+      grid.appendChild(h);
+    }
+    const done=!!L[d], rec=(d===nx), isToday=(d===tn), resuming=(c&&c.day===d&&c.pos>0&&!done);
     const cell=document.createElement("button");
-    cell.className="daybtn"+(done?" done":"")+(rec?" rec":"");
-    cell.innerHTML="<b>第"+d+"日</b><span class=\"dt\">"+dLabel(d)+"</span><span>"+(done?"✅ 済":(resuming?"▶ 途中":(rec?"▶ ここから":"・")))+"</span>";
+    cell.className="daybtn"+(done?" done":"")+(rec?" rec":"")+(isToday?" today":"");
+    const status=done?"✅ 済":(isToday?"📍 今日":(resuming?"▶ 途中":(rec?"▶ ここから":"・")));
+    cell.innerHTML="<b>第"+d+"日</b><span class=\"dt\">"+dLabel(d)+"</span><span>"+status+"</span>";
     cell.onclick=()=>startDay(d);
     grid.appendChild(cell);
   }
+  const tc=grid.querySelector(".daybtn.today")||grid.querySelector(".daybtn.rec");
+  if(tc) setTimeout(()=>{ try{ tc.scrollIntoView({block:"center"}); }catch(e){} },30);
 }
 $("backBtn").onclick=()=>{ if(S) saveCur({day:S.day,pos:S.pos}); show("start"); renderStart(); };
 $("homeBtn").onclick=()=>{ show("start"); renderStart(); };
