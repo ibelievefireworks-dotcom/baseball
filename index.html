@@ -152,13 +152,13 @@
 
     <!-- ========== START ========== -->
     <div id="start" class="card">
-      <h2 class="sec">プレイヤーと進捗</h2>
-      <div class="chips" id="profChips"></div>
+      <h2 class="sec">進捗</h2>
+      <div class="chips" id="profChips" style="display:none"></div>
       <div class="goal" id="goalNote"></div>
       <div id="dash"></div>
       <button id="shareBtn" class="btn lite hidden" style="font-size:14px;padding:11px;margin-top:8px;">📤 じぶんの進捗をLINEで送る（対戦相手に見せる）</button>
       <div style="text-align:right;">
-        <button id="resetBtn" class="hidden" style="border:none;background:none;color:#98a8a0;font-size:12px;text-decoration:underline;padding:4px 2px;cursor:pointer;">🗑 このプレイヤーの記録をリセット</button>
+        <button id="resetBtn" class="hidden" style="border:none;background:none;color:#98a8a0;font-size:12px;text-decoration:underline;padding:4px 2px;cursor:pointer;">🗑 記録をリセット</button>
       </div>
       <button class="btn review hidden" id="reviewBtn"></button>
       <button class="btn lite hidden" id="starBtn" style="font-size:15px;padding:13px;margin-top:10px;"></button>
@@ -967,7 +967,7 @@ ALLBANK.forEach(x=>{ if(!CATS.some(c=>c.b===x.b&&c.c===x.c)) CATS.push({b:x.b,c:
 const $ = id=>document.getElementById(id);
 
 /* ---- プレイヤー（記録の分離）と習得記録 ---- */
-const PROFILES=["莉映","父上","母上"];
+const PROFILES=["莉映"];   // 競争はやめたので、記録は莉映だけ
 // 旧プロフィール「父」の記録は「父上」へ自動引っ越し
 try{
   ["m","b","voiceok"].forEach(k=>{
@@ -1039,7 +1039,7 @@ document.getElementById("shareBtn").onclick=()=>{
   }
 };
 // 受信：URLの #s=... を取り込んで保存（新しいものだけ）
-(function importShared(){
+(function importShared(){ return; /* 競争はやめたので、進捗リンクは受け取らない */
   try{
     const m=location.hash.match(/#s=([A-Za-z0-9+/=]+)/);
     if(!m) return;
@@ -1084,7 +1084,7 @@ function peersHtml(){
 }
 const GOAL_PCT=80;
 function hashQ(s){ let h=5381; for(let i=0;i<s.length;i++){ h=((h<<5)+h+s.charCodeAt(i))|0; } return (h>>>0).toString(36); }
-let profile = localStorage.getItem("haikyu_profile")||"";
+let profile = "莉映";
 function mkey(){ return "haikyu_m_"+profile; }
 function loadM(){ try{ return JSON.parse(localStorage.getItem(mkey()))||{}; }catch(e){ return {}; } }
 function saveM(m){ try{ localStorage.setItem(mkey(),JSON.stringify(m)); }catch(e){} }
@@ -1171,7 +1171,7 @@ function renderDash(){
     const nm=(b==="実戦")?BOOK_LABEL[b]:"『"+BOOK_LABEL[b]+"』";
     return '<div class="drow"><div class="nm">'+nm+'</div><div class="dbarw"><i class="dbar" style="width:'+pct+'%"></i></div><div class="pc">'+stat+'</div></div>';
   }).join("");
-  d.innerHTML='<div class="goal" style="margin:0 2px 8px;">制覇 '+nClear+'/'+BOOKS.length+'冊</div>'+rowsHtml+peersHtml();
+  d.innerHTML='<div class="goal" style="margin:0 2px 8px;">制覇 '+nClear+'/'+BOOKS.length+'冊</div>'+rowsHtml;
   // 全冊制覇 → 言語化ボタンを解放（一度解放されたら戻らない）
   if(nClear===BOOKS.length){ localStorage.setItem("haikyu_voiceok_"+profile,"1"); }
   $("voiceBtn").classList.toggle("hidden", !voiceUnlocked());
@@ -1185,7 +1185,6 @@ function renderDash(){
   } else { rb.classList.add("hidden"); rb.dataset.book=""; }
   $("starBtn").classList.add("hidden");
   $("resetBtn").classList.remove("hidden");
-  $("shareBtn").classList.remove("hidden");
 }
 
 let activeBook = null;        // いま開いている本（本を選ぶ→章を選ぶ、の順）

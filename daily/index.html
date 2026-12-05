@@ -152,15 +152,15 @@
     <div style="font-size:12.5px;opacity:.95;margin-top:3px;line-height:1.5;">10月の新トレはこちら。場面を読んで頭で配球を考える練習。</div>
   </a>
   <div id="start" class="card">
-    <h2 class="sec">プレイヤー</h2>
-    <div class="chips" id="profChips"></div>
+    
+    <div class="chips" id="profChips" style="display:none"></div>
     <div class="goal" id="todayCard" style="margin-top:10px;line-height:1.8;"></div>
     <button class="btn hidden" id="startBtn">▶</button>
     <button class="btn lite hidden" id="shareTop" style="font-size:14px;padding:11px;">📤 今日の結果をLINEで送る</button>
     <button class="btn lite hidden" id="redoBtn" style="font-size:14px;padding:11px;">🔁 もう一度やる（自己ベスト更新に挑戦）</button>
     <h2 class="sec" style="margin-top:18px;">カレンダー</h2>
     <div id="calGrid" class="calgrid"></div>
-    <div class="goal" style="margin-top:10px;">ルール：その日の問題は3人とも同じ。間違えた問題は<b>正解するまで再出題</b>（それが本日クリアの条件）。記録される得点は1周目のもの。前の日の問題はもう解けません。</div>
+    <div class="goal" style="margin-top:10px;">ルール：間違えた問題は<b>正解するまで再出題</b>（それが本日クリアの条件）。記録される得点は1周目のもの。前の日の問題はもう解けません。</div>
     <div style="text-align:center;margin-top:12px;"><a href="../" style="color:#8aa094;font-size:12px;">📚 いつもの配球クイズへ</a></div>
   </div>
   <div id="quiz" class="card hidden">
@@ -1026,8 +1026,8 @@ function dayTitle(d){
   return "";
 }
 /* ==== プレイヤーと記録（既存クイズとはキーを分離） ==== */
-const PROFILES=["莉映","父上","母上"];
-let profile=localStorage.getItem("daily_profile")||localStorage.getItem("haikyu_profile")||"";
+const PROFILES=["莉映"];   // 競争はやめたので、記録は莉映だけ
+let profile="莉映";
 if(PROFILES.indexOf(profile)<0) profile="";
 function loadJ(k,def){ try{ const v=JSON.parse(localStorage.getItem(k)); return (v===null||v===undefined)?def:v; }catch(e){ return def; } }
 function log(){ return loadJ("daily_log_"+profile,{}); }
